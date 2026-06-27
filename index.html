@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درخواست ماشین مجازی (VM)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+        body { font-family: 'Vazirmatn', sans-serif; }
+        .form-card { transition: all 0.3s ease; }
+        .form-card:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .input-field { transition: all 0.2s ease; }
+        .input-field:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .submit-btn { transition: all 0.3s ease; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); }
+        .submit-btn:active { transform: translateY(0); }
+        .step-indicator { transition: all 0.3s ease; }
+        .step-active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .step-completed { background: #10b981; color: white; border-color: #10b981; }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3b82f6;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-6 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">درخواست ماشین مجازی</h1>
+                        <p class="text-blue-100 text-sm">VM Request Portal</p>
+                    </div>
+                </div>
+                <div class="text-left">
+                    <p class="text-blue-100 text-sm">کاربر:</p>
+                    <p class="font-bold" id="username">ali.bahreini</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Progress Steps -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center gap-4">
+                <div class="step-indicator step-active w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold">1</div>
+                <div class="flex-1 h-1 bg-blue-200 rounded"></div>
+                <div class="step-indicator w-10 h-10 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-slate-400">2</div>
+                <div class="flex-1 h-1 bg-slate-200 rounded"></div>
+                <div class="step-indicator w-10 h-10 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-slate-400">3</div>
+            </div>
+            <div class="flex items-center justify-center gap-16 mt-2 text-sm text-slate-500">
+                <span class="text-blue-600 font-bold">مشخصات VM</span>
+                <span>بررسی</span>
+                <span>تایید نهایی</span>
+            </div>
+        </div>
+
+        <!-- Request Form -->
+        <div class="form-card bg-white rounded-2xl shadow-xl p-8">
+            <form id="vmRequestForm">
+                <!-- Section 1: VM Name -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">📛</span>
+                        نام ماشین مجازی
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">نام VM <span class="text-red-500">*</span></label>
+                            <input type="text" id="vmName" name="vmName" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none" placeholder="مثال: web-server-01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">توضیحات</label>
+                            <input type="text" id="description" name="description" class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none" placeholder="توضیحات اختیاری">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: CPU & RAM -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">⚙️</span>
+                        منابع سخت‌افزاری
+                    </h2>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">تعداد CPU <span class="text-red-500">*</span></label>
+                            <select id="cpu" name="cpu" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="1">1 Core</option>
+                                <option value="2">2 Cores</option>
+                                <option value="4">4 Cores</option>
+                                <option value="8">8 Cores</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">مقدار RAM <span class="text-red-500">*</span></label>
+                            <select id="ram" name="ram" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="2">2 GB</option>
+                                <option value="4">4 GB</option>
+                                <option value="8">8 GB</option>
+                                <option value="16">16 GB</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">فضای ذخیره‌سازی <span class="text-red-500">*</span></label>
+                            <select id="storage" name="storage" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="50">50 GB</option>
+                                <option value="100">100 GB</option>
+                                <option value="200">200 GB</option>
+                                <option value="500">500 GB</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Operating System -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600">🖥️</span>
+                        سیستم عامل
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">نوع سیستم عامل <span class="text-red-500">*</span></label>
+                            <select id="osType" name="osType" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="windows">Windows Server</option>
+                                <option value="linux">Linux</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">نسخه سیستم عامل <span class="text-red-500">*</span></label>
+                            <select id="osVersion" name="osVersion" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="win2019">Windows Server 2019</option>
+                                <option value="win2022">Windows Server 2022</option>
+                                <option value="ubuntu20">Ubuntu 20.04 LTS</option>
+                                <option value="ubuntu22">Ubuntu 22.04 LTS</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Network -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600">🌐</span>
+                        تنظیمات شبکه
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">شبکه <span class="text-red-500">*</span></label>
+                            <select id="network" name="network" required class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                                <option value="">انتخاب کنید</option>
+                                <option value="prod">Production Network</option>
+                                <option value="dev">Development Network</option>
+                                <option value="test">Test Network</option>
+                                <option value="dmz">DMZ Network</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">IP Address</label>
+                            <input type="text" id="ipAddress" name="ipAddress" class="input-field w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none" placeholder="خودکار یا دستی">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-center gap-4 pt-6 border-t border-slate-200">
+                    <button type="submit" id="submitBtn" class="submit-btn flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 px-8 rounded-xl font-bold text-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            ثبت درخواست VM
+                        </span>
+                    </button>
+                    <button type="reset" class="px-6 py-4 border border-slate-300 rounded-xl font-medium text-slate-600 hover:bg-slate-50 focus:outline-none">پاک کردن</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">درخواست با موفقیت ثبت شد!</h3>
+            <p class="text-slate-600 mb-4" id="requestId"></p>
+            <button onclick="closeModal()" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">بستن</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-12 h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">خطا در ثبت درخواست</h3>
+            <p class="text-slate-600 mb-4" id="errorMessage"></p>
+            <button onclick="document.getElementById('errorModal').classList.add('hidden')" class="w-full bg-red-600 text-white py-3 rounded-lg font-bold hover:bg-red-700 transition">بستن</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('startDate').min = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+
+        document.getElementById('vmRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Change button state to loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loader"></span> در حال ارسال...';
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            // Collect form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            // Send to PHP Backend
+            fetch('create_vm.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    document.getElementById('requestId').textContent = 'شماره پیگیری: ' + result.requestId;
+                    document.getElementById('successModal').classList.remove('hidden');
+                    this.reset();
+                    document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+                } else {
+                    document.getElementById('errorMessage').textContent = result.message;
+                    document.getElementById('errorModal').classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('errorMessage').textContent = 'خطا در ارتباط با سرور. لطفا مجدد تلاش کنید.';
+                document.getElementById('errorModal').classList.remove('hidden');
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            });
+        });
+
+        function closeModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        document.getElementById('osType').addEventListener('change', function() {
+            const osVersion = document.getElementById('osVersion');
+            const selectedType = this.value;
+            const options = osVersion.options;
+            for (let i = 0; i < options.length; i++) {
+                const optValue = options[i].value;
+                if (selectedType === 'windows' && optValue.startsWith('win')) {
+                    options[i].style.display = '';
+                } else if (selectedType === 'linux' && !optValue.startsWith('win') && optValue !== '') {
+                    options[i].style.display = '';
+                } else if (optValue !== '') {
+                    options[i].style.display = 'none';
+                }
+            }
+            osVersion.value = '';
+        });
+    </script>
+</body>
+</html>
